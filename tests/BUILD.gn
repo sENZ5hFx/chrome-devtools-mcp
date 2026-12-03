@@ -75,6 +75,7 @@ ts_library("tests") {
     "telemetry/flagUtils.test.ts",
     "telemetry/metricsRegistry.test.ts",
     "telemetry/persistence.test.ts",
+    "telemetry/PostHogAnalytics.test.ts",
     "telemetry/transformation.test.ts",
     "telemetry/watchdog/ClearcutSender.test.ts",
     "telemetry/watchdog/main.test.ts",
