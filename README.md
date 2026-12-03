@@ -54,6 +54,29 @@ Google's collection of usage statistics for Chrome DevTools MCP is independent f
 
 Collection is disabled if `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` or `CI` env variables are set.
 
+## Optional PostHog MCP analytics
+
+PostHog analytics is a separate, opt-in integration and is **off by default**.
+It does not change Google's usage-statistics setting. To enable it, set
+`POSTHOG_MCP_ANALYTICS_ENABLED=true` and provide your PostHog project key in
+`POSTHOG_API_KEY`. `POSTHOG_HOST` is optional and defaults to
+`https://us.i.posthog.com`; set it to your account's region-specific host when
+needed.
+
+When enabled, analytics retains only the fixed server identifier, the
+server-registered tool name, the tool-call timestamp, duration, success/error
+boolean, and a static server name. It drops tool arguments and results, error
+messages and stacks, client identity/version, session IDs, intent, model data,
+tool/resource listings, and every other event/property. Person profiles and
+GeoIP are disabled. PostHog MCP analytics requires Node.js `^20.20.0` or
+`>=22.22.0`; the package's declared Node engine remains unchanged, so the
+existing supported runtimes continue to work when this optional integration is
+off.
+
+PostHog's [privacy policy](https://posthog.com/privacy) describes Customer
+Content use and retention; review it and your project settings before enabling
+analytics.
+
 ## Update checks
 
 By default, the server periodically checks the npm registry for updates and logs a notification when a newer version is available.
