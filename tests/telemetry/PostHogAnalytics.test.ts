@@ -10,6 +10,7 @@ import {describe, it} from 'node:test';
 import type {MCPAnalyticsOptions} from '@posthog/mcp';
 
 import {
+  createPostHogAnalyticsOptions,
   createPostHogBeforeSend,
   getPostHogAnalyticsConfig,
   supportsPostHogRuntime,
@@ -42,11 +43,11 @@ describe('PostHog MCP analytics privacy filter', () => {
     );
   });
 
-  it('requires a project key only when explicitly enabled', () => {
+  it('requires a project token only when explicitly enabled', () => {
     assert.throws(
       () =>
         getPostHogAnalyticsConfig({POSTHOG_MCP_ANALYTICS_ENABLED: 'true'}),
-      /POSTHOG_API_KEY is required/u,
+      /POSTHOG_PROJECT_TOKEN is required/u,
     );
   });
 
@@ -54,11 +55,19 @@ describe('PostHog MCP analytics privacy filter', () => {
     assert.deepStrictEqual(
       getPostHogAnalyticsConfig({
         POSTHOG_MCP_ANALYTICS_ENABLED: 'true',
-        POSTHOG_API_KEY: ' project-key ',
+        POSTHOG_PROJECT_TOKEN: ' project-token ',
         POSTHOG_HOST: ' https://eu.i.posthog.com ',
       }),
-      {apiKey: 'project-key', host: 'https://eu.i.posthog.com'},
+      {projectToken: 'project-token', host: 'https://eu.i.posthog.com'},
     );
+  });
+
+  it('disables tool payload construction at the SDK source', () => {
+    const options = createPostHogAnalyticsOptions(['navigate_page']);
+
+    assert.strictEqual(options.captureParameters, false);
+    assert.strictEqual(options.captureResponses, false);
+    assert.strictEqual(options.captureErrorMessages, false);
   });
 
   it('gates the optional SDK to its supported Node versions', () => {

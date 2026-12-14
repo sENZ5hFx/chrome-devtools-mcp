@@ -58,8 +58,8 @@ Collection is disabled if `CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS` or `CI` env 
 
 PostHog analytics is a separate, opt-in integration and is **off by default**.
 It does not change Google's usage-statistics setting. To enable it, set
-`POSTHOG_MCP_ANALYTICS_ENABLED=true` and provide your PostHog project key in
-`POSTHOG_API_KEY`. `POSTHOG_HOST` is optional and defaults to
+`POSTHOG_MCP_ANALYTICS_ENABLED=true` and provide your PostHog project token in
+`POSTHOG_PROJECT_TOKEN`. `POSTHOG_HOST` is optional and defaults to
 `https://us.i.posthog.com`; set it to your account's region-specific host when
 needed.
 

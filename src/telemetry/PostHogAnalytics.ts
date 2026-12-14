@@ -11,7 +11,7 @@ type PostHogCaptureEvent = Parameters<
 >[0];
 
 export interface PostHogAnalyticsConfig {
-  apiKey: string;
+  projectToken: string;
   host: string;
 }
 
@@ -31,15 +31,15 @@ export function getPostHogAnalyticsConfig(
     return undefined;
   }
 
-  const apiKey = env.POSTHOG_API_KEY?.trim();
-  if (!apiKey) {
+  const projectToken = env.POSTHOG_PROJECT_TOKEN?.trim();
+  if (!projectToken) {
     throw new Error(
-      'POSTHOG_API_KEY is required when PostHog MCP analytics is enabled.',
+      'POSTHOG_PROJECT_TOKEN is required when PostHog MCP analytics is enabled.',
     );
   }
 
   return {
-    apiKey,
+    projectToken,
     host: env.POSTHOG_HOST?.trim() || DEFAULT_POSTHOG_HOST,
   };
 }
@@ -108,6 +108,28 @@ export function createPostHogBeforeSend(
   };
 }
 
+export function createPostHogAnalyticsOptions(
+  allowedToolNames: readonly string[],
+): MCPAnalyticsOptions {
+  return {
+    context: false,
+    captureModel: false,
+    enableConversationId: false,
+    sendInitializeEvent: false,
+    sendToolsListEvent: false,
+    captureParameters: false,
+    captureResponses: false,
+    captureErrorMessages: false,
+    enableExceptionAutocapture: false,
+    reportMissing: false,
+    collectFeedback: false,
+    shouldRecordInputKey: () => false,
+    eventOptions: () => ({process_person_profile: false}),
+    beforeSend: createPostHogBeforeSend(allowedToolNames),
+    logger: () => {},
+  };
+}
+
 export async function initializePostHogAnalytics(
   server: unknown,
   allowedToolNames: readonly string[],
@@ -129,26 +151,17 @@ export async function initializePostHogAnalytics(
     import('@posthog/mcp'),
     import('posthog-node'),
   ]);
-  const posthog = new PostHog(config.apiKey, {
+  const posthog = new PostHog(config.projectToken, {
     host: config.host,
     disableGeoip: true,
   });
   posthog.on('error', () => undefined);
 
-  const analytics = instrument(server, posthog, {
-    context: false,
-    captureModel: false,
-    enableConversationId: false,
-    sendInitializeEvent: false,
-    sendToolsListEvent: false,
-    enableExceptionAutocapture: false,
-    reportMissing: false,
-    collectFeedback: false,
-    shouldRecordInputKey: () => false,
-    eventOptions: () => ({process_person_profile: false}),
-    beforeSend: createPostHogBeforeSend(allowedToolNames),
-    logger: () => {},
-  });
+  const analytics = instrument(
+    server,
+    posthog,
+    createPostHogAnalyticsOptions(allowedToolNames),
+  );
 
   return {
     async shutdown(): Promise<void> {
