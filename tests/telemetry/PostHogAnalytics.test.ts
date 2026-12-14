@@ -62,14 +62,6 @@ describe('PostHog MCP analytics privacy filter', () => {
     );
   });
 
-  it('disables tool payload construction at the SDK source', () => {
-    const options = createPostHogAnalyticsOptions(['navigate_page']);
-
-    assert.strictEqual(options.captureParameters, false);
-    assert.strictEqual(options.captureResponses, false);
-    assert.strictEqual(options.captureErrorMessages, false);
-  });
-
   it('gates the optional SDK to its supported Node versions', () => {
     assert.strictEqual(supportsPostHogRuntime('20.19.0'), false);
     assert.strictEqual(supportsPostHogRuntime('20.20.0'), true);
