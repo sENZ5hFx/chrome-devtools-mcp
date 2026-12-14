@@ -227,6 +227,7 @@ ts_library("mcp_lib") {
     "telemetry/flagUtils.ts",
     "telemetry/metricsRegistry.ts",
     "telemetry/persistence.ts",
+    "telemetry/PostHogAnalytics.ts",
     "telemetry/transformation.ts",
     "telemetry/types.ts",
     "telemetry/watchdog/ClearcutSender.ts",

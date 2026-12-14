@@ -20,6 +20,10 @@ import {loadIssueDescriptions} from './devtools/issueDescriptions.js';
 import {McpContext} from './McpContext.js';
 import {HeapSnapshotManager} from './processors/HeapSnapshotManager.js';
 import {ClearcutLogger} from './telemetry/ClearcutLogger.js';
+import {
+  initializePostHogAnalytics,
+  type PostHogAnalyticsHandle,
+} from './telemetry/PostHogAnalytics.js';
 import {FilePersistence} from './telemetry/persistence.js';
 import {
   type CallToolResult,
@@ -70,6 +74,7 @@ export class McpServer {
   /** Runs every tool call and config reload. */
   #taskRunner = new TaskRunner();
   #heapSnapshotManager = new HeapSnapshotManager(this.#taskRunner);
+  #posthogAnalytics?: PostHogAnalyticsHandle;
 
   /**
    * Client roots stay valid across browser reconnects and only the client can
@@ -304,6 +309,7 @@ export class McpServer {
       this.#browserManager.close(),
       this.server.close(),
     ]);
+    await this.#posthogAnalytics?.shutdown();
   }
 
   [Symbol.dispose](): void {
@@ -327,7 +333,12 @@ export class McpServer {
 
   async #init(): Promise<void> {
     // Tool definitions take a ParsedArguments snapshot; reload recreates them.
-    for (const tool of createTools(this.#config.resolved)) {
+    const tools = createTools(this.#config.resolved);
+    this.#posthogAnalytics = await initializePostHogAnalytics(
+      this.server,
+      tools.map(tool => tool.name),
+    );
+    for (const tool of tools) {
       this.#registerTool(tool);
     }
     this.#setToolCallRequestHandler();
